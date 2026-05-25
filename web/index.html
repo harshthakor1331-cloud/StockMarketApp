@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradePro - Professional Trading Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h2><i class="fas fa-chart-line"></i> TradePro</h2>
+                <p>Professional Trading Platform</p>
+            </div>
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="login">Login</button>
+                <button class="tab-btn" data-tab="register">Register</button>
+            </div>
+            <form id="loginForm" class="auth-form">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="loginUsername" placeholder="Username" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+            </form>
+            <form id="registerForm" class="auth-form hidden">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="regUsername" placeholder="Choose username" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="regPassword" placeholder="Password (min 4 chars)" required>
+                </div>
+                <div class="input-group">
+                    <i class="fas fa-check"></i>
+                    <input type="password" id="regConfirm" placeholder="Confirm password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </button>
+                <p class="bonus-text"><i class="fas fa-gift"></i> New accounts receive $10,000 virtual cash!</p>
+            </form>
+            <div id="authError" class="error-msg hidden"></div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" class="hidden">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <span>TradePro</span>
+            </div>
+            <nav class="nav-tabs">
+                <button class="nav-btn active" data-view="dashboard"><i class="fas fa-th-large"></i> Dashboard</button>
+                <button class="nav-btn" data-view="market"><i class="fas fa-globe"></i> Market</button>
+                <button class="nav-btn" data-view="portfolio"><i class="fas fa-wallet"></i> Portfolio</button>
+                <button class="nav-btn" data-view="history"><i class="fas fa-history"></i> History</button>
+            </nav>
+            <div class="user-section">
+                <div class="balance-display">
+                    <span class="balance-label">Balance</span>
+                    <span id="headerBalance" class="balance-value">$0.00</span>
+                </div>
+                <div class="user-menu">
+                    <span id="userName">User</span>
+                    <button id="logoutBtn" class="btn btn-outline"><i class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard View -->
+        <main id="dashboardView" class="view active">
+            <div class="dashboard-grid">
+                <!-- Stats Cards -->
+                <div class="stats-row">
+                    <div class="stat-card glass-card">
+                        <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Cash Balance</span>
+                            <span id="cashBalance" class="stat-value">$0.00</span>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <div class="stat-icon"><i class="fas fa-chart-pie"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Portfolio Value</span>
+                            <span id="portfolioValue" class="stat-value">$0.00</span>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Total Assets</span>
+                            <span id="totalAssets" class="stat-value">0</span>
+                        </div>
+                    </div>
+                    <div class="stat-card glass-card">
+                        <div class="stat-icon live"><i class="fas fa-circle"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Market Status</span>
+                            <span class="stat-value green">LIVE</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Row -->
+                <div class="charts-row">
+                    <div class="chart-card glass-card">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-chart-line"></i> Portfolio Performance</h3>
+                            <div class="chart-period-btns">
+                                <button class="period-btn active" data-period="1D">1D</button>
+                                <button class="period-btn" data-period="1W">1W</button>
+                                <button class="period-btn" data-period="1M">1M</button>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="portfolioChart"></canvas>
+                        </div>
+                        <div class="chart-stats">
+                            <div class="chart-stat">
+                                <span class="stat-label">Today's Change</span>
+                                <span id="todayChange" class="stat-value green">+$0.00</span>
+                            </div>
+                            <div class="chart-stat">
+                                <span class="stat-label">Total P/L</span>
+                                <span id="totalPL" class="stat-value green">+$0.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-card glass-card">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-chart-pie"></i> Holdings Distribution</h3>
+                        </div>
+                        <div class="chart-container doughnut-container">
+                            <canvas id="holdingsChart"></canvas>
+                        </div>
+                        <div id="holdingsLegend" class="holdings-legend"></div>
+                    </div>
+                </div>
+
+                <!-- Quick Trade & Holdings -->
+                <div class="main-content">
+                    <div class="quick-trade glass-card">
+                        <h3><i class="fas fa-bolt"></i> Quick Trade</h3>
+                        <div class="trade-form">
+                            <select id="tradeSymbol" class="form-control"></select>
+                            <input type="number" id="tradeQuantity" class="form-control" placeholder="Quantity" step="0.001" min="0">
+                            <div class="trade-buttons">
+                                <button id="buyBtn" class="btn btn-success"><i class="fas fa-arrow-up"></i> BUY</button>
+                                <button id="sellBtn" class="btn btn-danger"><i class="fas fa-arrow-down"></i> SELL</button>
+                            </div>
+                        </div>
+                        <div id="tradeResult" class="trade-result hidden"></div>
+                    </div>
+
+                    <div class="holdings-preview glass-card">
+                        <h3><i class="fas fa-briefcase"></i> Your Holdings</h3>
+                        <div id="holdingsPreview" class="holdings-list"></div>
+                    </div>
+                </div>
+
+                <!-- Live Prices with Mini Charts -->
+                <div class="live-prices glass-card">
+                    <div class="section-header">
+                        <h3><i class="fas fa-bolt"></i> Live Crypto Prices</h3>
+                        <button id="refreshPrices" class="btn btn-sm"><i class="fas fa-sync-alt"></i></button>
+                    </div>
+                    <div id="cryptoPrices" class="price-grid"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Market View -->
+        <main id="marketView" class="view">
+            <div class="market-container">
+                <!-- Price Chart Panel -->
+                <div class="price-chart-panel glass-card">
+                    <div class="chart-header">
+                        <div class="chart-title">
+                            <h3 id="priceChartTitle"><i class="fab fa-bitcoin"></i> BTCUSDT</h3>
+                            <span id="priceChartPrice" class="chart-price">$0.00</span>
+                            <span id="priceChartChange" class="chart-change green">+0.00%</span>
+                        </div>
+                        <div class="chart-period-btns">
+                            <button class="period-btn active" data-chart-period="1H">1H</button>
+                            <button class="period-btn" data-chart-period="1D">1D</button>
+                            <button class="period-btn" data-chart-period="1W">1W</button>
+                            <button class="period-btn" data-chart-period="1M">1M</button>
+                        </div>
+                    </div>
+                    <div class="price-chart-container">
+                        <canvas id="priceChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="market-tables">
+                    <div class="glass-card">
+                        <div class="section-header">
+                            <h3><i class="fab fa-bitcoin"></i> Cryptocurrencies <span class="live-badge">LIVE</span></h3>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="market-table">
+                                <thead>
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th class="hide-mobile">Name</th>
+                                        <th>Price</th>
+                                        <th>24h Change</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cryptoTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="glass-card">
+                        <div class="section-header">
+                            <h3><i class="fas fa-building"></i> Stocks <span class="sim-badge">SIMULATED</span></h3>
+                        </div>
+                        <div class="table-wrapper">
+                            <table class="market-table">
+                                <thead>
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th class="hide-mobile">Name</th>
+                                        <th>Price</th>
+                                        <th>Change</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="stockTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Portfolio View -->
+        <main id="portfolioView" class="view">
+            <div class="portfolio-container">
+                <div class="portfolio-summary glass-card">
+                    <h3><i class="fas fa-chart-pie"></i> Portfolio Summary</h3>
+                    <div class="summary-stats">
+                        <div class="summary-item">
+                            <span class="label">Cash Available</span>
+                            <span id="portCash" class="value">$0.00</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="label">Holdings Value</span>
+                            <span id="portHoldings" class="value">$0.00</span>
+                        </div>
+                        <div class="summary-item total">
+                            <span class="label">Total Value</span>
+                            <span id="portTotal" class="value">$0.00</span>
+                        </div>
+                    </div>
+                    <div class="fund-actions">
+                        <button id="depositBtn" class="btn btn-success"><i class="fas fa-plus"></i> Deposit</button>
+                        <button id="withdrawBtn" class="btn btn-warning"><i class="fas fa-minus"></i> Withdraw</button>
+                    </div>
+                </div>
+                <div class="holdings-full glass-card">
+                    <h3><i class="fas fa-briefcase"></i> Holdings</h3>
+                    <div class="table-wrapper">
+                        <table class="holdings-table">
+                            <thead>
+                                <tr>
+                                    <th>Asset</th>
+                                    <th>Quantity</th>
+                                    <th class="hide-mobile">Avg Cost</th>
+                                    <th class="hide-mobile">Current</th>
+                                    <th>Value</th>
+                                    <th>P/L</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="holdingsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- History View -->
+        <main id="historyView" class="view">
+            <div class="glass-card">
+                <h3><i class="fas fa-history"></i> Transaction History</h3>
+                <div class="table-wrapper">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th class="hide-mobile">ID</th>
+                                <th>Type</th>
+                                <th>Symbol</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Total</th>
+                                <th>Date/Time</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Trade Modal -->
+    <div id="tradeModal" class="modal hidden">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h2 id="tradeModalTitle">Trade</h2>
+                <button class="close-btn" onclick="closeTradeModal()">&times;</button>
+            </div>
+            <div class="trade-modal-body">
+                <div class="asset-info">
+                    <span id="modalSymbol" class="symbol"></span>
+                    <span id="modalPrice" class="price"></span>
+                </div>
+                <div class="input-group">
+                    <label>Quantity</label>
+                    <input type="number" id="modalQuantity" class="form-control" step="0.001" min="0">
+                </div>
+                <div class="trade-summary">
+                    <span>Estimated Total:</span>
+                    <span id="modalTotal">$0.00</span>
+                </div>
+                <button id="modalTradeBtn" class="btn btn-full">Confirm Trade</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fund Modal -->
+    <div id="fundModal" class="modal hidden">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h2 id="fundModalTitle">Deposit Funds</h2>
+                <button class="close-btn" onclick="closeFundModal()">&times;</button>
+            </div>
+            <div class="fund-modal-body">
+                <div class="input-group">
+                    <label>Amount (USD)</label>
+                    <input type="number" id="fundAmount" class="form-control" step="0.01" min="0">
+                </div>
+                <button id="fundConfirmBtn" class="btn btn-primary btn-full">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
